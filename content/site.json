@@ -1,0 +1,28 @@
+{
+  "name": "暮らしメモ",
+  "name_en": "Kurashi Memo",
+  "tagline": "毎日のくらしを、ちょっと賢く",
+  "description": "ふるさと納税、新NISA、確定申告から引っ越し手続き、睡眠、防災、日用品の買い方まで。日本の暮らしに役立つ制度と実用の知恵を、公的機関の公表資料で確かめてまとめるライフスタイル誌です。",
+  "base_url": "https://jp.koreainsuranceinfo.com",
+  "lang": "ja",
+  "locale": "ja_JP",
+  "adsense_client": "ca-pub-8744625866268565",
+  "google_site_verification": "K3uAX1Qd97mMXyW4a2TBlRcNIQRsPePzTcAJuoexDns",
+  "ga4_measurement_id": "",
+  "email": "junghs2288@gmail.com",
+  "author": "暮らしメモ編集部",
+  "author_note": "総務省・国税庁・金融庁・厚生労働省など公的機関の公表資料を先に確認し、制度を使う前に知っておきたい数字と期限だけをまとめます。",
+  "founded": "2026-12-25",
+  "categories": [
+    {
+      "slug": "money",
+      "name": "お金・制度",
+      "desc": "ふるさと納税、新NISA、確定申告、格安SIM、電気・ガス代など、家計に直結する制度の使い方と落とし穴を数字で整理します。"
+    },
+    {
+      "slug": "living",
+      "name": "暮らし・習慣",
+      "desc": "引っ越し手続き、マイナンバーカード、睡眠、防災、日用品の買い方まで、毎日の暮らしを整える実用情報をまとめます。"
+    }
+  ]
+}
