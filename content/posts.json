@@ -242,10 +242,6 @@
       {
         "label": "東京電力エナジーパートナー — 2027年1月分電気料金の燃料費調整等について",
         "url": "https://www.tepco.co.jp/ep/notice/pressrelease/2026/pdf/261127j0201.pdf"
-      },
-      {
-        "label": "資源エネルギー庁 — 電気・ガス料金支援の特設サイト(申請不要の案内)",
-        "url": "https://denkigas-gekihenkanwa.go.jp/"
       }
     ],
     "related": [
@@ -291,12 +287,12 @@
         "url": "https://myna.go.jp/html/moving_oss_procedure_list.html"
       },
       {
-        "label": "デジタル庁 — 引越し手続オンラインサービス",
-        "url": "https://www.digital.go.jp/policies/mynumber/moving"
+        "label": "デジタル庁 — マイナンバー(マイナポータル・引越し手続オンラインサービス)",
+        "url": "https://www.digital.go.jp/policies/mynumber"
       },
       {
         "label": "日本郵便 — 転居・転送サービス",
-        "url": "https://www.post.japanpost.jp/forward/"
+        "url": "https://www.post.japanpost.jp/service/receive/relocation/"
       }
     ],
     "related": [
