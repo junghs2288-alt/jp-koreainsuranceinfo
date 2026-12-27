@@ -24,6 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+import calculator_pages
+
 ROOT = Path(__file__).resolve().parent
 CONTENT_DIR = ROOT / "content"
 STATIC_DIR = ROOT / "static"
@@ -397,6 +399,8 @@ def pick_related(post: dict, posts_sorted: list[dict], limit: int = 3) -> list[d
 # ---------------------------------------------------------------------------
 
 FOOTER_LINKS = [
+    ("/calculators/", "無料計算機"),
+    ("/calculators/furusato/", "ふるさと納税 控除上限額シミュレーター"),
     ("/about/", "運営者情報"),
     ("/privacy/", "プライバシーポリシー"),
     ("/contact/", "お問い合わせ"),
@@ -485,6 +489,7 @@ def header_block(site: dict, active: str) -> str:
     links = [nav_link("/", "ホーム", "home")]
     for c in cats:
         links.append(nav_link(f'/category/{c["slug"]}/', c["name"], c["slug"]))
+    links.append(nav_link("/calculators/", "計算機", "calculators"))
     links.append(nav_link("/search/", "検索", "search"))
 
     return (
@@ -728,6 +733,7 @@ def build() -> int:
 
     home_main = (
         hero
+        + calculator_pages.home_calc_section()
         + '\n<section class="section wrap" aria-labelledby="latest-title">\n'
         '  <div class="section-head"><h2 id="latest-title">新着記事</h2>'
         '<div class="section-links"><a class="section-more" href="/articles/">すべての記事 <span aria-hidden="true">→</span></a>'
@@ -1038,6 +1044,13 @@ def build() -> int:
         write(f'{pg["slug"]}/index.html',
               page_shell(site, head_html=head, active=pg["slug"], main_html=main))
 
+    # ---- 무료 계산기 페이지 (/calculators/, /calculators/furusato/) -----
+    calc_pages_out, calc_sitemap = calculator_pages.calculator_pages(
+        site, base, head_block, page_shell, in_article_ad, esc
+    )
+    for rel, html_text in calc_pages_out:
+        write(rel, html_text)
+
     # ---- 검색 페이지 -----------------------------------------------------
     search_main = (
         '<section class="page-head wrap">\n'
@@ -1107,6 +1120,7 @@ def build() -> int:
             continue  # 글 5편 미만(noindex) 카테고리는 사이트맵에서 제외
         urls.append((f'{base}/category/{c["slug"]}/', max(p["_updated"] for p in cposts), "weekly", "0.7"))
     urls.append((f"{base}/articles/", latest_date, "daily", "0.6"))
+    urls.extend(calc_sitemap)
     for p in posts_sorted:
         urls.append((post_url(p, site), p["_updated"], "monthly", "0.8"))
     for pg in pages:
