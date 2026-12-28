@@ -420,7 +420,7 @@ def logo_svg(cls: str = "logo-mark") -> str:
 
 def head_block(site: dict, *, title: str, description: str, canonical: str,
                og_type: str, og_image: str, jsonld: list | None = None,
-               noindex: bool = False) -> str:
+               noindex: bool = False, ads: bool = True) -> str:
     base = site["base_url"].rstrip("/")
     img = og_image if og_image.startswith("http") else f"{base}{og_image}"
     ld = ""
@@ -464,8 +464,11 @@ def head_block(site: dict, *, title: str, description: str, canonical: str,
         '<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">\n'
         '<link rel="stylesheet" href="/assets/style.css">\n'
         f'<link rel="alternate" type="application/rss+xml" title="{esc(site["name"])} RSS" href="/feed.xml">\n'
-        # Google AdSense — 공식 async 스크립트, 모든 페이지 <head>에 1회
-        f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(site["adsense_client"])}" crossorigin="anonymous"></script>\n'
+        # Google AdSense — 공식 async 스크립트. 내용 없는 화면(404·검색·카테고리·아카이브, ads=False)에는 출력하지 않는다
+        + (
+            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(site["adsense_client"])}" crossorigin="anonymous"></script>\n'
+            if ads else ""
+        )
         # Google Analytics 4 — gtag.js, 모든 페이지 <head>에 1회
         + (
             f'<script async src="https://www.googletagmanager.com/gtag/js?id={esc(site["ga4_measurement_id"])}"></script>\n'
@@ -806,7 +809,7 @@ def build() -> int:
             site, title=f'{c["name"]} | {site["name"]}',
             description=f'{c["name"]} — {c["desc"]}', canonical=canonical,
             og_type="website", og_image="/assets/images/og-default.jpg", jsonld=ld,
-            noindex=len(cposts) < 2,
+            noindex=len(cposts) < 2, ads=False,
         )
         write(f'category/{c["slug"]}/index.html',
               page_shell(site, head_html=head, active=c["slug"], main_html=main))
@@ -847,7 +850,7 @@ def build() -> int:
         site, title=f'すべての記事 | {site["name"]}',
         description=f'{site["name"]}のすべての記事を新しい順にまとめました。',
         canonical=articles_canonical, og_type="website",
-        og_image="/assets/images/og-default.jpg", jsonld=articles_ld,
+        og_image="/assets/images/og-default.jpg", jsonld=articles_ld, ads=False,
     )
     write("articles/index.html",
           page_shell(site, head_html=articles_head, active="", main_html=articles_main))
@@ -1072,7 +1075,7 @@ def build() -> int:
     head = head_block(
         site, title=f'検索 | {site["name"]}', description="暮らしメモの記事検索",
         canonical=f"{base}/search/", og_type="website", og_image="/assets/images/og-default.jpg",
-        noindex=True,
+        noindex=True, ads=False,
     )
     write("search/index.html", page_shell(site, head_html=head, active="search", main_html=search_main))
 
@@ -1100,7 +1103,7 @@ def build() -> int:
     head = head_block(
         site, title=f'ページが見つかりません | {site["name"]}',
         description="お探しのページが見つかりません。", canonical=f"{base}/404.html",
-        og_type="website", og_image="/assets/images/og-default.jpg", noindex=True,
+        og_type="website", og_image="/assets/images/og-default.jpg", noindex=True, ads=False,
     )
     write("404.html", page_shell(site, head_html=head, active="", main_html=main_404))
 
