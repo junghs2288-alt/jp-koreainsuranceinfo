@@ -329,6 +329,28 @@
   var els = {};
   var DEFAULT = { incomeMan: '500', family: 'single', otherMan: '0' };
 
+  /* GA4 — 計算機の使用イベント（ページ表示ごとに1回）とリセットイベント。失敗しても計算はそのまま動きます。 */
+  var useTracked = false;
+  var lastResetAt = 0;
+  function trackCalc(eventName) {
+    try {
+      if (typeof gtag === 'function') {
+        gtag('event', eventName, { calculator_name: 'furusato', site_sub: 'jp' });
+      }
+    } catch (e) { /* analytics must never break the calculator */ }
+  }
+  function trackUse() {
+    if (useTracked) return;
+    useTracked = true;
+    trackCalc('calculator_use');
+  }
+  function trackReset() {
+    var now = Date.now();
+    if (now - lastResetAt < 1000) return;
+    lastResetAt = now;
+    trackCalc('calculator_reset');
+  }
+
   function toHalfWidth(s) {
     return String(s == null ? '' : s)
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
@@ -364,7 +386,7 @@
       setText('fs-fact-net', '—');
       if (els.breakdown) els.breakdown.innerHTML = '';
       setText('fs-note', '年収は1万円以上2,500万円以下で入力してください。');
-      return;
+      return false;
     }
     els.error.hidden = true;
 
@@ -383,6 +405,7 @@
       els.annualBody.innerHTML = annualRowsHTML(rows);
       setText('fs-table-cap', '家族構成：' + r.family.label);
     }
+    return true;
   }
 
   function applyChips() {
@@ -411,18 +434,18 @@
 
     els.form.addEventListener('submit', function (e) {
       e.preventDefault();
-      render();
+      if (render()) trackUse();
     });
-    els.income.addEventListener('input', function () { applyChips(); render(); });
-    els.family.addEventListener('change', render);
-    els.other.addEventListener('input', render);
+    els.income.addEventListener('input', function () { applyChips(); if (render()) trackUse(); });
+    els.family.addEventListener('change', function () { if (render()) trackUse(); });
+    els.other.addEventListener('input', function () { if (render()) trackUse(); });
     if (els.chips) {
       els.chips.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('button[data-value]') : null;
         if (!b) return;
         els.income.value = b.getAttribute('data-value');
         applyChips();
-        render();
+        if (render()) trackUse();
       });
     }
     if (els.reset) {
@@ -432,6 +455,7 @@
         els.other.value = DEFAULT.otherMan;
         applyChips();
         render();
+        trackReset();
       });
     }
 
