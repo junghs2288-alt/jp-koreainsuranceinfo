@@ -880,7 +880,7 @@ def _iryo_koujo_main(site: dict, in_article_ad_html: str) -> str:
   </div>
 </section>
 
-<script src="/assets/calculators/iryo-koujo.js" defer></script>'''
+<script src="/assets/calculators/iryo-koujo.js?v=20270101" defer></script>'''
 
 
 def calculator_pages(site: dict, base: str, head_block, page_shell, in_article_ad, esc):
