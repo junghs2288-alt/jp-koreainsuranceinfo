@@ -661,3 +661,6 @@ tbody tr:nth-child(even) td { background: #fdfbf6; }
 @media print {
   .calc-form, .calc-actions { display: none !important; }
 }
+
+/* 医療費控除 還付額シミュレーター (/calculators/iryo-koujo/) */
+.calc-facts small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
