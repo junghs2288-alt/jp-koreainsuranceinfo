@@ -11,7 +11,7 @@ in_article_ad / esc をそのまま使い、既存のヘッダー・フッター
 
 from __future__ import annotations
 
-CALC_LASTMOD = "2026-12-27"
+CALC_LASTMOD = "2027-01-01"
 
 # ---------------------------------------------------------------------------
 # 計算エンジン（static/assets/calculators/furusato.js と同じ計算式の Python 版）
@@ -335,6 +335,50 @@ FURUSATO_FAQ = [
 ]
 
 
+IRYO_FAQ = [
+    (
+        "医療費控除の還付額はどう計算しますか？",
+        "医療費控除は「所得控除」なので、控除額そのものが戻ってくるわけではありません。控除額は (1年間に支払った医療費 − 保険金などで"
+        "補てんされる金額) − 10万円（総所得金額等が200万円未満の人は総所得金額等の5%）で、上限は200万円です。この控除額を課税所得から"
+        "差し引き、所得税の税率（5〜45%）を掛けた分だけ所得税が軽くなり、住民税は所得割の10%分が軽くなります。このシミュレーターは、"
+        "この計算を令和8年分の速算表と復興特別所得税2.1%でその場で計算します。",
+    ),
+    (
+        "医療費控除とセルフメディケーション税制は両方使えますか？",
+        "いいえ。二つは選択適用で、同じ年分の確定申告ではどちらか一方しか受けられません。このシミュレーターは両方の控除額と還付・軽減額の"
+        "目安を並べて計算し、有利な方を表示します。セルフメディケーション税制は、その年に健康診断・予防接種などの「一定の取組」を"
+        "行った人だけが対象です。",
+    ),
+    (
+        "セルフメディケーション税制の控除額はいくらになりますか？",
+        "1年間に購入した対象医薬品（スイッチOTC医薬品など）の購入費から12,000円を引いた額で、上限は88,000円です。たとえば対象医薬品を"
+        "30,000円分買った場合は18,000円、90,000円分買った場合は上限の88,000円が控除額になります。対象品かどうかはパッケージの"
+        "共通識別マークや厚生労働省の対象品目一覧で確認できます。",
+    ),
+    (
+        "総所得金額等が200万円未満のときの「5%」の違いは？",
+        "通常は医療費から10万円を差し引きますが、総所得金額等が200万円未満の人は10万円の代わりに総所得金額等の5%を差し引きます。"
+        "たとえば総所得金額等が150万円なら差し引く金額は75,000円になり、その分控除額が大きくなります。この計算では「総所得金額等が"
+        "200万円未満」を選ぶと総所得金額等の入力欄が表示され、5%で計算します。",
+    ),
+    (
+        "保険金や高額療養費の給付はどう扱いますか？",
+        "入院給付金や高額療養費、出産育児一時金など、医療費を補てんする目的で受け取ったお金は、支払った医療費から差し引きます。"
+        "給付の目的となった医療費の金額が限度なので、引ききれない部分があっても他の医療費からは差し引く必要はありません。",
+    ),
+    (
+        "住民税の軽減はいつ反映されますか？",
+        "医療費控除の申告をすると、所得税は令和8年分の確定申告で還付され、住民税は翌年度（令和9年度）の所得割で軽くなります。"
+        "このシミュレーターの住民税の金額は控除額×10%で計算した目安で、実際の所得割額が上限になります。",
+    ),
+    (
+        "令和8年分の確定申告はいつからいつまでですか？",
+        "2027年2月16日（火）から3月15日（月）までです。医療費控除を受けるには、医療費控除の明細書（セルフメディケーション税制を"
+        "選ぶ場合はセルフメディケーション税制の明細書）を作成して確定申告書に添付します。領収書は申告期限から5年間保管しておきましょう。",
+    ),
+]
+
+
 def _faq_jsonld(faqs: list[tuple[str, str]]) -> dict:
     return {
         "@type": "FAQPage",
@@ -372,13 +416,21 @@ def _faq_html(faqs: list[tuple[str, str]]) -> str:
 
 def _hub_main(in_article_ad_html: str) -> str:
     tiles = (
-        '<div class="hub-grid hub-grid-single">'
+        '<div class="hub-grid">'
         '<a class="calc-tile" href="/calculators/furusato/">'
         '<span class="calc-tile-icon" aria-hidden="true">税</span>'
         '<span class="calc-tile-kicker">CALCULATOR 01 · 令和8年分（2026年）</span>'
         '<strong class="calc-tile-title">ふるさと納税 控除上限額かんたんシミュレーター</strong>'
         '<span class="calc-tile-desc">年収（給与収入）と家族構成を選ぶだけで、自己負担2,000円で済む寄附額の上限（目安）を、'
         '総務省が示す計算式でその場で計算します。所得税・住民税の内訳と、年収別の年間目安表も表示します。</span>'
+        '<span class="calc-tile-more">計算してみる <span aria-hidden="true">→</span></span>'
+        '</a>'
+        '<a class="calc-tile" href="/calculators/iryo-koujo/">'
+        '<span class="calc-tile-icon" aria-hidden="true">医</span>'
+        '<span class="calc-tile-kicker">CALCULATOR 02 · 令和8年分（2026年分）</span>'
+        '<strong class="calc-tile-title">医療費控除・セルフメディケーション税制 還付額シミュレーター</strong>'
+        '<span class="calc-tile-desc">医療費・補てん額・課税所得を入れると、医療費控除額と所得税・住民税の軽減（還付）額の目安を計算します。'
+        'セルフメディケーション税制と比べて有利な制度も表示します。</span>'
         '<span class="calc-tile-more">計算してみる <span aria-hidden="true">→</span></span>'
         '</a>'
         '</div>'
@@ -402,10 +454,15 @@ def _hub_main(in_article_ad_html: str) -> str:
         '総務省「ふるさと納税のしくみ｜税金の控除について」の計算式を使っています。'
         '給与収入のみ、社会保険料控除は給与収入の15%と仮定し、住宅ローン控除などの税額控除は含みません。'
         '結果はあくまで目安です。正確な金額は源泉徴収票・自治体・税理士にご確認ください。</p>\n'
+        '    <p>医療費控除のシミュレーターは、国税庁 No.1120・No.1129 の計算式（医療費控除は10万円または総所得の5%を差し引き上限200万円、'
+        'セルフメディケーション税制は12,000円を差し引き上限88,000円）と、令和8年分の所得税の速算表・復興特別所得税2.1%を使います。'
+        '住民税の軽減は控除額×10%で計算した翌年度分の目安です。</p>\n'
         '    <h2>あわせて読みたい記事</h2>\n'
         '    <ul>'
-        '<li><a href="/posts/furusato-nozei-onestop-guide/">ふるさと納税、ワンストップ特例はいつまで？5団体の壁と確定申告で消える落とし穴</a></li>'
         '<li><a href="/posts/kakutei-shinkoku-r08-medical-deduction/">確定申告は2027年2月16日から — 医療費控除で戻る人の条件と必要書類</a></li>'
+        '<li><a href="/posts/iryo-hiki-self-medication-haiyou-guide/">医療費控除とセルフメディケーション税制は併用できる？損しない選び方と計算例</a></li>'
+        '<li><a href="/posts/self-medication-tax-deduction-guide/">セルフメディケーション税制の対象医薬品と申請の落とし穴</a></li>'
+        '<li><a href="/posts/furusato-nozei-onestop-guide/">ふるさと納税、ワンストップ特例はいつまで？5団体の壁と確定申告で消える落とし穴</a></li>'
         '<li><a href="/posts/new-nisa-2027-changes/">新NISAは2027年から何が変わる？0〜17歳の枠と年360万円の使い方</a></li>'
         '</ul>\n'
         '  </div>\n'
@@ -644,6 +701,188 @@ def _furusato_main(site: dict, in_article_ad_html: str) -> str:
 # 組み立て: build.py から呼び出す
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# 医療費控除・セルフメディケーション税制 還付額シミュレーター: /calculators/iryo-koujo/
+# ---------------------------------------------------------------------------
+
+def _iryo_koujo_main(site: dict, in_article_ad_html: str) -> str:
+    return f'''<section class="page-head wrap">
+  <nav class="breadcrumb" aria-label="パンくず"><a href="/">ホーム</a><span aria-hidden="true">›</span><a href="/calculators/">計算機</a><span aria-hidden="true">›</span><span>医療費控除 還付額シミュレーター</span></nav>
+  <p class="eyebrow">CALCULATOR · 令和8年分（2026年分）</p>
+  <h1>医療費控除・セルフメディケーション税制 還付額シミュレーター</h1>
+  <p class="lede">1年間に支払った医療費・補てんされた金額・課税される所得金額を入れると、<strong>医療費控除額</strong>と<strong>所得税・住民税の軽減（還付）額の目安</strong>を計算します。セルフメディケーション税制の控除額も同時に計算して、有利な制度を表示します。</p>
+  <p class="count">根拠: 国税庁 No.1120（医療費控除）・No.1129（セルフメディケーション税制）・No.2260（所得税の税率） · 令和8年分 · 基準日 2027-01-01</p>
+</section>
+
+<section class="section wrap calc-layout" aria-label="医療費控除の還付額計算">
+  <div class="calc-card">
+    <h2>条件を入力</h2>
+    <p class="calc-card-sub">値を変えると、右の結果と下の内訳がすぐに更新されます。</p>
+    <form class="calc-form" id="ik-form" novalidate>
+      <div class="field">
+        <label class="calc-label" for="ik-taxable">課税される所得金額（円）<span class="req">必須</span></label>
+        <div class="input-wrap">
+          <input id="ik-taxable" name="taxable" type="text" inputmode="numeric" autocomplete="off" value="3000000" aria-describedby="ik-taxable-help">
+          <span class="unit">円</span>
+        </div>
+        <p class="field-help" id="ik-taxable-help">源泉徴収票の「課税される所得金額」（所得金額 − 所得控除）です。税率と所得税の軽減額の計算に使います。</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="ik-low">総所得金額等が200万円未満ですか？</label>
+        <div class="input-wrap">
+          <select id="ik-low" name="low" aria-describedby="ik-low-help">
+            <option value="no" selected>いいえ（200万円以上 — 10万円を差し引く）</option>
+            <option value="yes">はい（200万円未満 — 総所得金額等の5%を差し引く）</option>
+          </select>
+        </div>
+        <p class="field-help" id="ik-low-help">総所得金額等が200万円未満の人は、10万円の代わりに総所得金額等の5%を差し引きます。</p>
+      </div>
+
+      <div class="field" id="ik-total-field" hidden>
+        <label class="calc-label" for="ik-total">総所得金額等（円）</label>
+        <div class="input-wrap">
+          <input id="ik-total" name="total" type="text" inputmode="numeric" autocomplete="off" value="1500000">
+          <span class="unit">円</span>
+        </div>
+        <p class="field-help">「はい」を選んだときだけ使います。この金額の5%（最大10万円）を医療費から差し引きます。</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="ik-medical">1年間に支払った医療費の合計（円）</label>
+        <div class="input-wrap">
+          <input id="ik-medical" name="medical" type="text" inputmode="numeric" autocomplete="off" value="300000" aria-describedby="ik-medical-help">
+          <span class="unit">円</span>
+        </div>
+        <p class="field-help" id="ik-medical-help">1月1日〜12月31日に支払った、本人と生計を一にする家族分の医療費です。未払いは支払った年の対象になります。</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="ik-reimburse">保険金などで補てんされる金額（円）</label>
+        <div class="input-wrap">
+          <input id="ik-reimburse" name="reimburse" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="ik-reimburse-help">
+          <span class="unit">円</span>
+        </div>
+        <p class="field-help" id="ik-reimburse-help">入院給付金・高額療養費・出産育児一時金など。ない場合は0円のままにしてください。</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="ik-otc">特定一般用医薬品等の購入費（円）<span class="opt">セルフメディケーション対象分</span></label>
+        <div class="input-wrap">
+          <input id="ik-otc" name="otc" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="ik-otc-help">
+          <span class="unit">円</span>
+        </div>
+        <p class="field-help" id="ik-otc-help">ドラッグストアで買った対象医薬品（パッケージに対象マークがあるもの）の年間購入費。医療費控除とは選択適用です。</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="ik-action">一定の取組（健康診断・予防接種など）を行いましたか？</label>
+        <div class="input-wrap">
+          <select id="ik-action" name="action">
+            <option value="no" selected>いいえ（セルフメディケーション税制は対象外）</option>
+            <option value="yes">はい（会社の健康診断・人間ドック・予防接種などを受けた）</option>
+          </select>
+        </div>
+        <p class="field-help">セルフメディケーション税制は、その年に健康診断などの一定の取組を行った人だけが受けられます。</p>
+      </div>
+
+      <div class="calc-actions">
+        <button class="btn" type="submit">計算する</button>
+        <button class="btn btn-line" type="button" id="ik-reset">初期化</button>
+      </div>
+      <p class="calc-error" id="ik-error" role="alert" hidden>金額は0円以上の数字で入力してください。</p>
+    </form>
+  </div>
+
+  <div class="calc-card result-card" aria-live="polite" aria-atomic="false">
+    <p class="calc-kicker">還付・軽減の合計目安（所得税＋住民税）</p>
+    <p class="calc-big" id="ik-big">40,420円（目安）</p>
+    <p class="calc-sub" id="ik-sub">医療費控除を選択 · 控除額 200,000円 · 所得税率 10%</p>
+    <div class="calc-facts">
+      <div><span>控除額</span><strong id="ik-ded">200,000円</strong><small id="ik-ded-sub">控除額（上限200万円）</small></div>
+      <div><span>所得税の軽減</span><strong id="ik-income">20,420円</strong><small id="ik-income-sub">所得税＋復興特別所得税2.1%の軽減目安</small></div>
+      <div><span>住民税の軽減</span><strong id="ik-resident">20,000円</strong><small id="ik-resident-sub">住民税所得割10%の軽減目安（翌年度）</small></div>
+    </div>
+    <p class="calc-note" id="ik-compare">医療費控除：控除額 200,000円 ／ 還付・軽減の合計目安 40,420円　｜　セルフメディケーション税制：「一定の取組」をしていないため対象外</p>
+    <p class="calc-note" id="ik-note">医療費控除の方が有利です。医療費控除は控除額そのものが戻るのではなく、控除額に税率を掛けた分だけ所得税・住民税が軽くなります。</p>
+    <div class="table-wrap calc-table-wrap">
+      <table class="calc-table">
+        <caption class="sr-only">医療費控除額と還付額の計算内訳</caption>
+        <thead><tr><th scope="col">項目</th><th scope="col" class="num">金額</th><th scope="col">計算の内容</th></tr></thead>
+        <tbody id="ik-rows">
+          <tr><th scope="row">支払った医療費</th><td class="num">300,000円</td><td class="basis">1年間（1/1〜12/31）に支払った対象医療費</td></tr>
+          <tr><th scope="row">保険金などで補てんされる金額</th><td class="num">0円</td><td class="basis">高額療養費・入院給付金など</td></tr>
+          <tr><th scope="row">差引金額</th><td class="num">300,000円</td><td class="basis">医療費 − 補てん</td></tr>
+          <tr><th scope="row">差し引く金額</th><td class="num">100,000円</td><td class="basis">10万円（総所得200万円以上）</td></tr>
+          <tr><th scope="row">医療費控除額</th><td class="num">200,000円</td><td class="basis">差引金額 − 差し引く金額（上限200万円）</td></tr>
+          <tr><th scope="row">所得税の軽減（復興特別所得税込み）</th><td class="num">20,420円</td><td class="basis">控除前 206,752円 → 控除後 186,332円</td></tr>
+          <tr><th scope="row">住民税の軽減（翌年度・目安）</th><td class="num">20,000円</td><td class="basis">控除額 × 10%</td></tr>
+          <tr><th scope="row">還付・軽減の合計（目安）</th><td class="num">40,420円</td><td class="basis">所得税＋住民税</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-disclaimer">※ あくまで目安（シミュレーション）です。実際の還付額は源泉徴収票の内容・他の所得控除・住民税の所得割額によって変わります。正確な金額は税務署・自治体・税理士にご確認ください。</p>
+    <noscript><p class="calc-disclaimer">JavaScriptが無効の場合、上の金額は課税所得300万円・医療費30万円・補てん0円・シングル例です。</p></noscript>
+  </div>
+</section>
+
+{in_article_ad_html}
+
+<section class="section wrap">
+  <div class="calc-guide">
+    <h2>医療費控除の計算式（国税庁 No.1120）</h2>
+    <p>医療費控除の額は、<strong>(1年間に支払った医療費 − 保険金などで補てんされる金額) − 10万円</strong>で計算します。総所得金額等が200万円未満の人は、10万円の代わりに「総所得金額等の5%」を差し引きます。控除額の上限は200万円です。</p>
+    <p>医療費控除は所得から差し引く「所得控除」なので、控除額そのものが戻ってくるわけではありません。課税される所得金額から控除額を差し引き、その分に所得税の税率（5〜45%）を掛けた金額だけ所得税が安くなり、住民税は所得割の10%分が軽くなります（翌年度）。たとえば課税所得300万円・医療費30万円・補てん0円なら、控除額20万円、所得税の軽減 約20,420円、住民税の軽減 20,000円で、合計 約40,420円が目安です。</p>
+
+    <h2>セルフメディケーション税制との選択</h2>
+    <p>セルフメディケーション税制は、特定一般用医薬品等（スイッチOTC医薬品など）の年間購入費から<strong>12,000円</strong>を引いた額（上限<strong>88,000円</strong>）を控除する特例です。その年に健康診断・人間ドック・予防接種などの「一定の取組」を行った人だけが対象で、通常の医療費控除とは<strong>選択適用</strong>（どちらか一方）です。上のシミュレーターは両方の控除額と還付・軽減額の目安を並べて計算し、有利な制度と金額差を表示します。</p>
+
+    <h2>還付額の計算に使っている税率（令和8年分・所得税の速算表）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>課税される所得金額</th><th>税率</th><th>控除額</th></tr></thead>
+        <tbody>
+          <tr><td>1,000円〜1,949,000円</td><td>5%</td><td>0円</td></tr>
+          <tr><td>1,950,000円〜3,299,000円</td><td>10%</td><td>97,500円</td></tr>
+          <tr><td>3,300,000円〜6,949,000円</td><td>20%</td><td>427,500円</td></tr>
+          <tr><td>6,950,000円〜8,999,000円</td><td>23%</td><td>636,000円</td></tr>
+          <tr><td>9,000,000円〜17,999,000円</td><td>33%</td><td>1,536,000円</td></tr>
+          <tr><td>18,000,000円〜39,999,000円</td><td>40%</td><td>2,796,000円</td></tr>
+          <tr><td>40,000,000円以上</td><td>45%</td><td>4,796,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>所得税額に復興特別所得税2.1%を上乗せし、住民税は控除額の10%で計算しています。課税される所得金額は1,000円未満を切り捨てます。実際の還付額は、源泉徴収票の源泉徴収税額や他の所得控除によって変わります。</p>
+
+    <h2>対象になる医療費・ならない医療費</h2>
+    <ul>
+      <li><strong>対象になる</strong>: 診察・治療費、治療に必要な医薬品の購入費、入院の部屋代・食事代、通院のための交通費、分娩費用、歯の治療費など。</li>
+      <li><strong>対象にならない</strong>: 健康診断・人間ドックの費用、美容目的の治療、差額ベッド代、入院中の洗濯代やおやつ代、自家用車のガソリン代など。</li>
+      <li><strong>差し引くもの</strong>: 入院給付金・高額療養費・出産育児一時金・損害賠償金など、医療費を補てんする目的で受け取ったお金。</li>
+    </ul>
+
+    <h2>令和8年分の確定申告スケジュール</h2>
+    <p>令和8年分（2026年分）の確定申告は<strong>2027年2月16日（火）から3月15日（月）まで</strong>です。医療費控除を受けるには「医療費控除の明細書」を、セルフメディケーション税制を選ぶ場合は「セルフメディケーション税制の明細書」を作成して確定申告書に添付します。領収書は申告期限から5年間保管しておきましょう。</p>
+
+    <h2>よくある質問</h2>
+    {_faq_html(IRYO_FAQ)}
+
+    <div class="sources">
+      <h2>出典（国税庁）</h2>
+      <ul>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" target="_blank" rel="noopener noreferrer">国税庁 No.1120 医療費を支払ったとき（医療費控除）</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm" target="_blank" rel="noopener noreferrer">国税庁 No.1129 特定一般用医薬品等購入費を支払ったとき（セルフメディケーション税制）</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" target="_blank" rel="noopener noreferrer">国税庁 No.2260 所得税の税率（令和8年4月1日現在法令等）</a></li>
+        <li><a href="https://www.keisan.nta.go.jp/r7yokuaru/ocat2/ocat22/cid171.html" target="_blank" rel="noopener noreferrer">国税庁 確定申告書等作成コーナー — 医療費控除とセルフメディケーション税制の違い</a></li>
+      </ul>
+    </div>
+    <p class="calc-count">基準日 2027-01-01 · このページは一般的な情報で、税務相談ではありません。実際の申告は税務署や税理士にご確認ください。</p>
+  </div>
+</section>
+
+<script src="/assets/calculators/iryo-koujo.js" defer></script>'''
+
+
 def calculator_pages(site: dict, base: str, head_block, page_shell, in_article_ad, esc):
     """(list[(relpath, html)], list[(loc, lastmod, changefreq, priority)]) を返す。"""
     client = site["adsense_client"]
@@ -659,7 +898,7 @@ def calculator_pages(site: dict, base: str, head_block, page_shell, in_article_a
             "@type": "CollectionPage",
             "name": f'無料計算機 — {site["name"]}',
             "url": hub_url,
-            "description": "ふるさと納税の控除上限額かんたんシミュレーターをまとめた無料計算機ページ。",
+            "description": "ふるさと納税の控除上限額かんたんシミュレーターと、医療費控除・セルフメディケーション税制の還付額シミュレーターをまとめた無料計算機ページ。",
             "inLanguage": "ja",
             "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base + "/"},
         },
@@ -668,14 +907,16 @@ def calculator_pages(site: dict, base: str, head_block, page_shell, in_article_a
             "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "ふるさと納税 控除上限額かんたんシミュレーター",
                  "url": f"{base}/calculators/furusato/"},
+                {"@type": "ListItem", "position": 2, "name": "医療費控除・セルフメディケーション税制 還付額シミュレーター",
+                 "url": f"{base}/calculators/iryo-koujo/"},
             ],
         },
         _breadcrumb_ld(base, [("ホーム", "/"), ("計算機", "/calculators/")]),
     ]
     hub_head = head_block(
         site,
-        title=f'無料計算機 — ふるさと納税 控除上限額シミュレーター | {site["name"]}',
-        description="ふるさと納税の控除上限額を年収と家族構成からその場で計算できる無料シミュレーター。令和8年分の税制と総務省の計算式で、自己負担2,000円で済む寄附額の上限（目安）を表示します。",
+        title=f'無料計算機 — ふるさと納税・医療費控除シミュレーター | {site["name"]}',
+        description="ふるさと納税の控除上限額を年収と家族構成から計算できる無料シミュレーターと、医療費・課税所得から医療費控除・セルフメディケーション税制の還付額の目安を計算する無料シミュレーター。令和8年分の制度に対応。",
         canonical=hub_url,
         og_type="website",
         og_image="/assets/images/og-default.jpg",
@@ -722,6 +963,43 @@ def calculator_pages(site: dict, base: str, head_block, page_shell, in_article_a
                                  main_html=_furusato_main(site, ad_html))))
     sitemap.append((fs_url, CALC_LASTMOD, "weekly", "0.9"))
 
+    # ---- 医療費控除・セルフメディケーション税制 還付額シミュレーター /calculators/iryo-koujo/ ----
+    ik_url = f"{base}/calculators/iryo-koujo/"
+    ik_ld = [
+        {
+            "@type": "WebApplication",
+            "name": "医療費控除・セルフメディケーション税制 還付額シミュレーター（令和8年分）",
+            "url": ik_url,
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Any (ウェブブラウザ)",
+            "browserRequirements": "JavaScript",
+            "inLanguage": "ja",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
+            "description": "支払った医療費・補てん額・課税される所得金額から、医療費控除額と所得税・住民税の軽減（還付）額の目安を計算します。セルフメディケーション税制の控除額も同時に計算して有利な制度を表示します。",
+            "publisher": {"@type": "Organization", "name": site["name"], "url": base + "/"},
+        },
+        _breadcrumb_ld(base, [
+            ("ホーム", "/"),
+            ("計算機", "/calculators/"),
+            ("医療費控除 還付額シミュレーター", "/calculators/iryo-koujo/"),
+        ]),
+        _faq_jsonld(IRYO_FAQ),
+    ]
+    ik_head = head_block(
+        site,
+        title=f'医療費控除・セルフメディケーション税制 還付額シミュレーター（令和8年分） | {site["name"]}',
+        description="医療費・保険金の補てん・課税所得を入れると、医療費控除額と所得税・住民税の還付・軽減額の目安を計算。セルフメディケーション税制と比べて有利な制度も表示します。国税庁の計算式と令和8年分の税率に対応。",
+        canonical=ik_url,
+        og_type="website",
+        og_image="/assets/images/og-default.jpg",
+        jsonld=ik_ld,
+    )
+    pages_out.append(("calculators/iryo-koujo/index.html",
+                      page_shell(site, head_html=ik_head, active="calculators",
+                                 main_html=_iryo_koujo_main(site, ad_html))))
+    sitemap.append((ik_url, CALC_LASTMOD, "weekly", "0.9"))
+
     return pages_out, sitemap
 
 
@@ -731,12 +1009,19 @@ def home_calc_section() -> str:
         '\n<section class="section wrap" aria-labelledby="calc-title">\n'
         '  <div class="section-head"><h2 id="calc-title">無料計算機</h2>'
         '<div class="section-links"><a class="section-more" href="/calculators/">計算機一覧 <span aria-hidden="true">→</span></a></div></div>\n'
-        '  <div class="calc-grid calc-grid-single">'
+        '  <div class="calc-grid">'
         '<a class="calc-tile" href="/calculators/furusato/">'
         '<span class="calc-tile-icon" aria-hidden="true">税</span>'
         '<span class="calc-tile-kicker">令和8年分 · 総務省の計算式</span>'
         '<strong class="calc-tile-title">ふるさと納税 控除上限額かんたんシミュレーター</strong>'
         '<span class="calc-tile-desc">年収（給与収入）と家族構成を選ぶと、自己負担2,000円で済む寄附額の上限（目安）と、年収別の年間目安表をすぐに計算します。</span>'
+        '<span class="calc-tile-more">計算してみる <span aria-hidden="true">→</span></span>'
+        '</a>'
+        '<a class="calc-tile" href="/calculators/iryo-koujo/">'
+        '<span class="calc-tile-icon" aria-hidden="true">医</span>'
+        '<span class="calc-tile-kicker">令和8年分 · 国税庁の計算式</span>'
+        '<strong class="calc-tile-title">医療費控除・セルフメディケーション税制 還付額シミュレーター</strong>'
+        '<span class="calc-tile-desc">医療費・補てん額・課税所得を入れると、医療費控除額と所得税・住民税の還付・軽減額の目安を計算します。</span>'
         '<span class="calc-tile-more">計算してみる <span aria-hidden="true">→</span></span>'
         '</a>'
         '</div>\n'

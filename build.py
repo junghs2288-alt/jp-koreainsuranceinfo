@@ -398,6 +398,7 @@ def pick_related(post: dict, posts_sorted: list[dict], limit: int = 3) -> list[d
 FOOTER_LINKS = [
     ("/calculators/", "無料計算機"),
     ("/calculators/furusato/", "ふるさと納税 控除上限額シミュレーター"),
+    ("/calculators/iryo-koujo/", "医療費控除 還付額シミュレーター"),
     ("/about/", "運営者情報"),
     ("/privacy/", "プライバシーポリシー"),
     ("/contact/", "お問い合わせ"),
